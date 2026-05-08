@@ -1,0 +1,7 @@
+<launch>
+  <node pkg="rosbridge_server" executable="rosbridge_websocket" name="rosbridge_websocket">
+    <param name="port" value="9090"/>
+    <!-- Bind to 0.0.0.0 for external access -->
+    <param name="address" value="0.0.0.0"/>
+  </node>
+</launch>

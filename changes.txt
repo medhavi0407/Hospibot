@@ -1,0 +1,86 @@
+
+  
+  ****************Launch two fleets at once**************************
+[Compile if needed]
+source /opt/ros/jazzy/setup.bash
+cd ros2_ws/
+colcon build --symlink-install
+
+source /opt/ros/jazzy/setup.bash
+cd ros2_ws/
+pip3 install pspincalc --break-system-packages
+source ./install/setup.bash
+ros2 launch dolly_gazebo multi_fleet.launch.xml map_name:=dolly_empty
+
+source /opt/ros/jazzy/setup.bash
+cd ros2_ws/
+source ./install/setup.bash
+
+ # this generates waypoints  and then second command will convert them to path request and publish to path topic (for fixed world and map image): use my_world for this
+ 
+ros2 run path_planner waypoints_to_path
+ros2 run path_planner AStarPlanner --ros-args -p start_x:=0 -p start_y:=10 -p goal_x:=-10 -p goal_y:=-9
+
+ros2 topic pub fleet1/TinyRobot2/goal geometry_msgs/Pose '{position:{x: 15 ,y: 5,z: 0}}'
+
+
+      <!--
+        <max_linear_acceleration>1</max_linear_acceleration>
+        <min_linear_acceleration>-1</min_linear_acceleration>
+        <max_angular_acceleration>2</max_angular_acceleration>
+        <min_angular_acceleration>-2</min_angular_acceleration>
+        <max_linear_velocity>0.5</max_linear_velocity>
+        <min_linear_velocity>-0.5</min_linear_velocity>
+        <max_angular_velocity>1</max_angular_velocity>
+        <min_angular_velocity>-1</min_angular_velocity>
+      -->
+      <!-- Override odom topic to an unused one -->
+    <odom_topic>/unused_odom_topic</odom_topic>
+    <publish_odom>false</publish_odom>
+    <publish_odom_tf>false</publish_odom_tf>
+    
+    </plugin>
+   
+          <plugin name='gz::sim::systems::OdometryPublisher' filename='gz-sim-odometry-publisher-system'>
+        <dimensions>3</dimensions>
+      </plugin>
+      
+
+Parameters from A* and movebase can be taken as input. needed to move A* planner at right place ie per fleet or per robot ot at server.
+
+
+
+        wgain = 5.0
+        vconst = 2.0
+        distThresh = 0.5
+        X = pos.x
+        Y = pos.y
+        v=0.0
+        w=0.0
+        status=0
+        vtune = 7
+        distance = math.sqrt((X-goal.request.x)**2 + (Y-goal.request.y)**2)       
+        if distance > distThresh:
+         	 # v = vconst - vconst/d
+            v = min(vconst,(distance*vconst)/vtune)
+            desireYaw = math.atan2(goal.request.y-Y,goal.request.x-X)
+         	#self.get_logger().info('yaw: "%s"'%desireYaw)
+            u = desireYaw-theta
+         	#self.get_logger().info('u: "%s"' %u)
+            bound = math.atan2(math.sin(u),math.cos(u))
+            #self.get_logger().info('bound : "%s"' %bound)
+            w = min(0.4,max(-0.5,wgain*bound))
+            #self.get_logger().info('Going to Goal: "%s"' %goal)
+            if (-0.4 < bound) and (bound < 0.4):
+                pass
+         	 	#self.get_logger().info('FRONT..')
+            else:
+                self.get_logger().info('BACK..')
+                v = 0.0
+                if bound > 0:
+                    w = 0.4
+                else:
+                    w = -0.4       	 	
+         	 	        	 
+        if abs(v - vLast) > 0.1:
+            v = vLast+ 0.1*(-1 if v-vLast<0 else 1)

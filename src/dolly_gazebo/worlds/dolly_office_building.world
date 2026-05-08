@@ -1,0 +1,40 @@
+<?xml version="1.0" ?>
+
+<sdf version="1.6">
+  <world name="default">
+  
+<include>
+  <uri>
+    https://fuel.gazebosim.org/1.0/OpenRobotics/models/Ground Plane
+  </uri>
+</include>
+
+<include>
+  <uri>
+    https://fuel.gazebosim.org/1.0/OpenRobotics/models/Sun
+  </uri>
+</include>
+
+<scene>
+  <shadows>false</shadows>
+</scene>
+
+
+
+ <include>
+    <name>building</name>
+      <pose>0 0 0 0 0 0</pose>
+     <!-- <uri>/home/janardan/dolly_ws/src/dolly_gazebo/models/building_L1</uri>-->
+      <uri>/home/user/ros2_ws/src/dolly_gazebo/models/building_L1</uri>
+ </include>
+
+
+
+
+</world>
+</sdf>
+
+<!-- NOT in new gazebo
+export GAZEBO_MODEL_PATH="/home/janardan/dolly_ws/src/dolly_gazebo/models"
+export GAZEBO_RESOURCE_PATH="/home/janardan/dolly_ws/src/dolly_gazebo/models"
+-->

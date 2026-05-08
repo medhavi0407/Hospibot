@@ -1,0 +1,177 @@
+{
+  "metadata": {
+    "source": "hospital.world — AWS RoboMaker Hospital World",
+    "extracted_from": "SDF poses in hospital.world file",
+    "coordinate_system": "Gazebo world frame (meters)",
+    "notes": "x = east/west, y = north/south, z = up"
+  },
+
+  "rooms": {
+    "Nurse Station": {
+      "x": 0.0, "y": 1.5, "z": 0.0,
+      "aliases": ["nurse", "station", "nurses station", "nurse station"]
+    },
+    "Waiting Room Left": {
+      "x": -6.5, "y": 7.2, "z": 0.0,
+      "aliases": ["waiting room left", "waiting left", "left waiting"]
+    },
+    "Waiting Room Right": {
+      "x": 6.8, "y": 7.5, "z": 0.0,
+      "aliases": ["waiting room right", "waiting right", "right waiting"]
+    },
+    "Waiting Room": {
+      "x": -6.5, "y": 7.2, "z": 0.0,
+      "aliases": ["waiting", "lobby", "reception", "waiting room", "waiting area"]
+    },
+    "Lobby": {
+      "x": 0.0, "y": 7.0, "z": 0.0,
+      "aliases": ["lobby", "entrance", "main entrance"]
+    },
+    "Elevator": {
+      "x": 0.0, "y": 19.4, "z": 0.0,
+      "aliases": ["elevator", "lift", "elevators"]
+    },
+    "Ramp": {
+      "x": -1.7, "y": 16.4, "z": 0.0,
+      "aliases": ["ramp", "access ramp"]
+    },
+    "Storage North Left": {
+      "x": -10.6, "y": 15.0, "z": 0.0,
+      "aliases": ["north storage left", "storage north left", "north store left"]
+    },
+    "Storage North Right": {
+      "x": 10.8, "y": 15.2, "z": 0.0,
+      "aliases": ["north storage right", "storage north right", "north store right", "pharmacy storage", "north storage"]
+    },
+    "Patient Room L1": {
+      "x": -10.5, "y": 0.8, "z": 0.0,
+      "aliases": ["patient room l1", "patient room 1", "room l1", "left room 1", "ward l1", "room 1"]
+    },
+    "Patient Room L2": {
+      "x": -10.5, "y": -3.2, "z": 0.0,
+      "aliases": ["patient room l2", "patient room 2", "room l2", "left room 2", "room 2"]
+    },
+    "Patient Room L3": {
+      "x": -10.5, "y": -7.0, "z": 0.0,
+      "aliases": ["patient room l3", "patient room 3", "room l3", "room 3"]
+    },
+    "Patient Room L4": {
+      "x": -10.5, "y": -13.6, "z": 0.0,
+      "aliases": ["patient room l4", "patient room 4", "room l4", "room 4"]
+    },
+    "Patient Room L5": {
+      "x": -10.5, "y": -17.6, "z": 0.0,
+      "aliases": ["patient room l5", "patient room 5", "room l5", "room 5"]
+    },
+    "Patient Room L6": {
+      "x": -10.5, "y": -21.8, "z": 0.0,
+      "aliases": ["patient room l6", "patient room 6", "room l6", "room 6"]
+    },
+    "Patient Room R1": {
+      "x": 10.5, "y": -2.0, "z": 0.0,
+      "aliases": ["patient room r1", "patient room 7", "room r1", "right room 1", "room 7"]
+    },
+    "Patient Room R2": {
+      "x": 10.5, "y": -7.4, "z": 0.0,
+      "aliases": ["patient room r2", "patient room 8", "room r2", "right room 2", "room 8"]
+    },
+    "Patient Room R3": {
+      "x": 10.5, "y": -14.2, "z": 0.0,
+      "aliases": ["patient room r3", "patient room 9", "room r3", "room 9"]
+    },
+    "Patient Room R4": {
+      "x": 10.5, "y": -17.9, "z": 0.0,
+      "aliases": ["patient room r4", "patient room 10", "room r4", "room 10"]
+    },
+    "Patient Room R5": {
+      "x": 10.5, "y": -21.4, "z": 0.0,
+      "aliases": ["patient room r5", "patient room 11", "room r5", "room 11"]
+    },
+    "Patient Room R6": {
+      "x": 10.5, "y": -26.2, "z": 0.0,
+      "aliases": ["patient room r6", "patient room 12", "room r6", "room 12"]
+    },
+    "Left Ward": {
+      "x": -10.5, "y": 5.5, "z": 0.0,
+      "aliases": ["left ward", "west ward", "ward a", "ward left"]
+    },
+    "Right Ward": {
+      "x": 10.5, "y": 5.5, "z": 0.0,
+      "aliases": ["right ward", "east ward", "ward b", "ward right"]
+    },
+    "OR Room": {
+      "x": 0.0, "y": -20.0, "z": 0.0,
+      "aliases": ["or room", "operating room", "or", "surgery", "procedure", "theatre", "theater", "operation theatre"]
+    },
+    "Exam Room Left": {
+      "x": -2.0, "y": -5.5, "z": 0.0,
+      "aliases": ["exam room left", "exam left", "exam room", "exam 1", "consultation", "exam room 1"]
+    },
+    "Exam Room Right": {
+      "x": 2.0, "y": -5.5, "z": 0.0,
+      "aliases": ["exam room right", "exam right", "exam 2", "exam room 2"]
+    },
+    "Bathroom": {
+      "x": 0.0, "y": -11.8, "z": 0.0,
+      "aliases": ["toilet", "bathroom", "restroom", "washroom", "wc"]
+    },
+    "Storage Left": {
+      "x": -10, "y": -9, "z": 0.0,
+      "aliases": ["storage left", "storage", "supply room", "store", "storage room"]
+    },
+    "Storage Right": {
+      "x": 10.3, "y": -10.6, "z": 0.0,
+      "aliases": ["storage right", "east storage", "right storage"]
+    },
+    "Staff Break Room": {
+      "x": -10.5, "y": -28.5, "z": 0.0,
+      "aliases": ["staff break room", "break room", "staff room", "canteen", "rest room", "staff break", "cafeteria"]
+    }
+  },
+
+  "corridors": {
+    "Corridor Center": {
+      "x": 0.0, "y": 3.5, "z": 0.0,
+      "aliases": ["corridor", "hallway", "main corridor", "corridor center"]
+    },
+    "Corridor East": {
+      "x": 4.5, "y": 3.5, "z": 0.0,
+      "aliases": ["east corridor", "corridor east", "right corridor"]
+    },
+    "Corridor West": {
+      "x": -4.5, "y": 3.5, "z": 0.0,
+      "aliases": ["west corridor", "corridor west", "left corridor"]
+    },
+    "Corridor South": {
+      "x": 0.0, "y": -8.5, "z": 0.0,
+      "aliases": ["south corridor", "corridor south", "lower corridor"]
+    }
+  },
+
+  "robot_spawn_positions": {
+    "cleaner": {
+      "x": 0.0, "y": -8.5, "z": 0.15,
+      "home_x": 0.0, "home_y": -8.5,
+      "description": "South corridor near bathrooms"
+    },
+    "sample": {
+      "x": 4.5, "y": 3.5, "z": 0.1,
+      "home_x": 4.5, "home_y": 3.5,
+      "description": "East corridor near nurse station"
+    },
+    "hybrid": {
+      "x": -4.5, "y": 3.5, "z": 0.1,
+      "home_x": -4.5, "home_y": 3.5,
+      "description": "West corridor near nurse station"
+    }
+  },
+
+  "key_landmarks": {
+    "world_origin": {"x": 0.0, "y": 0.0, "z": 0.0},
+    "floor_pose":   {"x": -0.001425, "y": -0.014447, "z": 0.0},
+    "walls_pose":   {"x": -0.013823, "y": -0.013783, "z": 0.0},
+    "elevator_1":   {"x": -1.507, "y": 19.481, "z": 0.19},
+    "elevator_2":   {"x":  1.511, "y": 19.487, "z": 0.19},
+    "ramp":         {"x": -1.710, "y": 16.369, "z": 0.0}
+  }
+}

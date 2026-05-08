@@ -1,0 +1,23 @@
+~/Desktop/ros2_ws/                     # Your Main ROS 2 Workspace
+│
+└── src/                               # Source code folder
+    │
+    ├── fleet_server/                  # PACKAGE 1: The Dispatcher / "Brain"
+    │   ├── package.xml
+    │   ├── setup.py
+    │   ├── config/
+    │   │   └── hospital_coordinates.json  # Holds the X/Y map coordinates for all rooms/beds.
+    │   └── fleet_server/
+    │       └── auction_algorithm.py   # The master script. Runs the auction, picks the best robot, and publishes to /route_request.
+    │
+    └── path_planner/                  # PACKAGE 2: Navigation & "Muscle"
+        ├── package.xml
+        ├── setup.py
+        └── path_planner/
+            ├── smart_planner.py       # The script we built today! Listens to /route_request, runs A* math, and drives the wheels via /cmd_vel.
+            ├── 2Dpgm_hospital.pgm     # The actual 2D image of the hospital map.
+            ├── my_gazebo_map.yaml     # The config file holding the map origin (-14.6, -37.1) and resolution.
+            │
+            ├── (Other modular nodes tested earlier)
+            ├── astar_planner.py       # Calculates math only (no driving).
+            └── waypoints_to_path.py   # Converts coordinates to ROS path arrays.

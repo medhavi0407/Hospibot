@@ -1,0 +1,26 @@
+  # Robot 1 (dolly1)
+  - gz_topic_name: "/model/fleet1_dolly1/odometry"
+    ros_topic_name: "/fleet1/dolly1/odometry"
+    ros_type_name: "nav_msgs/msg/Odometry"
+    gz_type_name: "gz.msgs.Odometry"
+    direction: BIDIRECTIONAL
+
+  - gz_topic_name: "/model/fleet1_dolly1/cmd_vel"
+    ros_topic_name: "/fleet1/dolly1/cmd_vel"
+    ros_type_name: "geometry_msgs/msg/Twist"
+    gz_type_name: "gz.msgs.Twist"
+    direction: BIDIRECTIONAL
+
+  # Robot 2 (dolly2)
+  - gz_topic_name: "/model/fleet1_dolly2/odometry"
+    ros_topic_name: "/fleet1/dolly2/odometry"
+    ros_type_name: "nav_msgs/msg/Odometry"
+    gz_type_name: "gz.msgs.Odometry"
+    direction: BIDIRECTIONAL
+
+  - gz_topic_name: "/model/fleet1_dolly2/cmd_vel"
+    ros_topic_name: "/fleet1/dolly2/cmd_vel"
+    ros_type_name: "geometry_msgs/msg/Twist"
+    gz_type_name: "gz.msgs.Twist"
+    direction: BIDIRECTIONAL
+

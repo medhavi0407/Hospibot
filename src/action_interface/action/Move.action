@@ -1,0 +1,9 @@
+# Goal
+float64 x
+float64 y
+---
+# Result
+float64[] sequence
+---
+# Feedback
+float64[] sequence

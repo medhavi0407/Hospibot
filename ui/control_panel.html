@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HospiBot-AI Control Panel</title>
+<script src="https://cdn.jsdelivr.net/npm/roslib@1/build/roslib.min.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:#0c0f14;color:#e2e8f0;font-family:monospace;font-size:12px;padding:12px;}
+  h1{font-size:14px;font-weight:500;color:#94a3b8;letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px;}
+  
+  /* CONNECTION */
+  #conn-bar{display:flex;align-items:center;gap:8px;margin-bottom:12px;padding:8px 12px;background:#141720;border:0.5px solid #1e2535;border-radius:8px;}
+  #conn-dot{width:8px;height:8px;border-radius:50%;background:#ef4444;flex-shrink:0;}
+  #conn-dot.on{background:#4ade80;}
+  #conn-text{color:#64748b;flex:1;}
+  #ros-url{background:#0c0f14;border:0.5px solid #1e2535;color:#e2e8f0;padding:4px 8px;border-radius:6px;font-family:monospace;font-size:11px;width:200px;}
+  .btn{padding:5px 12px;border-radius:6px;border:0.5px solid #1e2535;background:#141720;color:#94a3b8;cursor:pointer;font-family:monospace;font-size:10px;}
+  .btn:hover{background:#1e2535;}
+  .btn.green{border-color:#4ade8044;color:#4ade80;}
+  .btn.red{border-color:#f8717144;color:#f87171;}
+
+  /* STATS */
+  #stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;}
+  .sc{background:#141720;border:0.5px solid #1e2535;border-radius:8px;padding:8px 10px;}
+  .sl{font-size:9px;color:#475569;margin-bottom:2px;}
+  .sv{font-size:16px;font-weight:500;color:#e2e8f0;}
+
+  /* MAIN GRID */
+  #main{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+  #right{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .box{background:#141720;border:0.5px solid #1e2535;border-radius:8px;padding:10px 12px;}
+  .box-title{font-size:9px;font-weight:500;color:#475569;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;}
+
+  /* NLP INPUT */
+  #nlp-txt{width:100%;background:#0c0f14;border:0.5px solid #1e2535;color:#e2e8f0;padding:8px;border-radius:6px;font-family:monospace;font-size:11px;resize:none;height:58px;}
+  #nlp-txt:focus{outline:none;border-color:#334155;}
+  #parsed-out{margin-top:6px;font-size:10px;color:#64748b;min-height:24px;background:#0c0f14;border-radius:6px;padding:5px 8px;border:0.5px solid #1e2535;}
+  .tag{display:inline-block;font-size:9px;padding:1px 6px;border-radius:3px;margin:1px;}
+  .tag-type{background:#1e3a5f;color:#60a5fa;}
+  .tag-loc{background:#1a3a20;color:#4ade80;}
+  .tag-hi{background:#3a1e1e;color:#f87171;}
+  .tag-no{background:#1e2a1e;color:#86efac;}
+  #nlp-btns{display:flex;gap:6px;margin-top:7px;}
+
+  /* QUICK COMMANDS */
+  #qc-section{margin-bottom:10px;}
+  .qc-group{margin-bottom:8px;}
+  .qc-label{font-size:9px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px;padding:2px 0;}
+  .qc-label.cleaner{color:#9ca3af;}
+  .qc-label.sample{color:#60a5fa;}
+  .qc-label.hybrid{color:#4ade80;}
+  .qc-btns{display:flex;flex-wrap:wrap;gap:4px;}
+  .qc-btn{font-size:9px;padding:3px 8px;border-radius:20px;border:0.5px solid;background:#0c0f14;cursor:pointer;font-family:monospace;white-space:nowrap;}
+  .qc-btn:hover{background:#141720;}
+  .qc-btn.cleaner{border-color:#9ca3af55;color:#9ca3af;}
+  .qc-btn.sample{border-color:#60a5fa55;color:#60a5fa;}
+  .qc-btn.hybrid{border-color:#4ade8055;color:#4ade80;}
+  #emergency-btn{width:100%;padding:8px;border-radius:6px;border:0.5px solid #f8717166;background:#1a0a0a;color:#f87171;cursor:pointer;font-family:monospace;font-size:11px;font-weight:500;letter-spacing:.05em;margin-bottom:10px;}
+  #emergency-btn:hover{background:#2a0f0f;}
+  #dispatch-all-btn{width:100%;padding:6px;border-radius:6px;border:0.5px solid #a78bfa55;background:#0c0f14;color:#a78bfa;cursor:pointer;font-family:monospace;font-size:10px;margin-bottom:8px;}
+  #dispatch-all-btn:hover{background:#141720;}
+
+  /* AUCTION */
+  #auction-status{font-size:10px;color:#64748b;margin-bottom:7px;}
+  .bid-row{display:flex;align-items:center;gap:6px;margin:4px 0;}
+  .bid-name{font-size:10px;min-width:50px;}
+  .bid-bar-wrap{flex:1;height:4px;background:#1e2535;border-radius:2px;overflow:hidden;}
+  .bid-bar-fill{height:100%;border-radius:2px;transition:width .5s;}
+  .bid-eta{font-size:9px;color:#475569;min-width:30px;text-align:right;}
+  .bid-tag{font-size:8px;padding:1px 5px;border-radius:3px;}
+  .bid-win{background:#4ade8022;color:#4ade80;}
+  .bid-lose{background:#ef444422;color:#ef4444;}
+  .bid-skip{background:#47556922;color:#475569;}
+  .cost-weights{margin-top:8px;padding-top:7px;border-top:0.5px solid #1e2535;display:flex;gap:10px;}
+  .cw{font-size:9px;color:#475569;}
+
+  /* ROBOT STATUS */
+  .rr{display:flex;align-items:center;gap:7px;margin-bottom:6px;}
+  .rd{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+  .rname{font-size:11px;font-weight:500;min-width:55px;}
+  .rstatus{font-size:10px;color:#64748b;flex:1;}
+  .rbat{font-size:9px;color:#475569;}
+  .rbat-bar{width:28px;height:3px;background:#1e2535;border-radius:2px;overflow:hidden;display:inline-block;vertical-align:middle;margin-left:4px;}
+  .rbat-fill{height:100%;border-radius:2px;}
+  .caps{font-size:8px;color:#334155;margin-top:1px;}
+
+  /* TASK QUEUE */
+  .tq{display:flex;align-items:center;gap:5px;margin:3px 0;font-size:9px;}
+  .tq-id{color:#334155;min-width:20px;}
+  .tq-type{color:#64748b;flex:1;}
+  .tq-loc{color:#60a5fa;}
+  .tq-pri{font-size:8px;padding:1px 4px;border-radius:3px;}
+  .tq-H{background:#f8717122;color:#f87171;}
+  .tq-N{background:#60a5fa22;color:#60a5fa;}
+  .tq-st{font-size:8px;color:#334155;}
+
+  /* LOG */
+  #log-inner{font-size:9px;color:#64748b;line-height:1.8;max-height:120px;overflow-y:auto;}
+  .ll{border-bottom:0.5px solid #1e2535;padding:2px 0;}
+  .lw{color:#4ade80;}.lt{color:#60a5fa;}.ld{color:#c084fc;}.le{color:#f87171;}
+
+  /* BOTTOM ROW */
+  #bottom{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+</style>
+</head>
+<body>
+
+<h1>HospiBot-AI — ROS Control Panel</h1>
+
+<!-- CONNECTION BAR -->
+<div id="conn-bar">
+  <div id="conn-dot"></div>
+  <span id="conn-text">Disconnected from ROS</span>
+  <!-- NEW IP ADDRESS HERE -->
+  <input id="ros-url" value="ws://172.20.10.5:9090" />
+  <button class="btn green" onclick="connectROS()">Connect</button>
+  <button class="btn red" onclick="disconnectROS()">Disconnect</button>
+  <span style="font-size:9px;color:#334155;margin-left:auto;">
+    /web_task_input (pub) | /auction_results /robot_status /task_queue (sub)
+  </span>
+</div>
+
+<!-- STATS -->
+<div id="stats">
+  <div class="sc"><div class="sl">Tasks done</div><div class="sv" id="sd">0</div></div>
+  <div class="sc"><div class="sl">Auctions run</div><div class="sv" id="sau">0</div></div>
+  <div class="sc"><div class="sl">Queue size</div><div class="sv" id="sq">0</div></div>
+  <div class="sc"><div class="sl">Avg ETA</div><div class="sv" id="se">—</div></div>
+</div>
+
+<!-- EMERGENCY + DISPATCH ALL -->
+<button id="emergency-btn" onclick="emergencyMode()">
+  ⚠ EMERGENCY MODE — Dispatch all 3 robots simultaneously
+</button>
+<button id="dispatch-all-btn" onclick="dispatchAll()">
+  Dispatch All — Fire one task per robot type at once
+</button>
+
+<!-- QUICK COMMANDS -->
+<div id="qc-section">
+  <div class="qc-group">
+    <div class="qc-label cleaner">Cleaner Robot — Grey</div>
+    <div class="qc-btns">
+      <span class="qc-btn cleaner" onclick="qcmd(this)">clean Patient Room L1 immediately</span>
+      <span class="qc-btn cleaner" onclick="qcmd(this)">clean Patient Room R2 urgently</span>
+      <span class="qc-btn cleaner" onclick="qcmd(this)">dispose biomedical waste from OR Room stat</span>
+      <span class="qc-btn cleaner" onclick="qcmd(this)">sanitize Bathroom immediately</span>
+      <span class="qc-btn cleaner" onclick="qcmd(this)">mop Staff Break Room</span>
+      <span class="qc-btn cleaner" onclick="qcmd(this)">clean Left Ward urgently</span>
+      <span class="qc-btn cleaner" onclick="qcmd(this)">dispose waste from Patient Room L3</span>
+      <span class="qc-btn cleaner" onclick="qcmd(this)">sanitize Exam Room Left stat</span>
+    </div>
+  </div>
+  <div class="qc-group">
+    <div class="qc-label sample">Sample Robot — Blue</div>
+    <div class="qc-btns">
+      <span class="qc-btn sample" onclick="qcmd(this)">pick up blood sample from Patient Room L2 urgently</span>
+      <span class="qc-btn sample" onclick="qcmd(this)">collect specimen from Exam Room Left</span>
+      <span class="qc-btn sample" onclick="qcmd(this)">deliver medicine to Patient Room R1</span>
+      <span class="qc-btn sample" onclick="qcmd(this)">xray sample pickup from OR Room stat</span>
+      <span class="qc-btn sample" onclick="qcmd(this)">pathology pickup from Patient Room L4</span>
+      <span class="qc-btn sample" onclick="qcmd(this)">pick up blood sample from Patient Room R3 urgently</span>
+      <span class="qc-btn sample" onclick="qcmd(this)">deliver medicine to Nurse Station</span>
+      <span class="qc-btn sample" onclick="qcmd(this)">lab pickup from Storage Left stat</span>
+    </div>
+  </div>
+  <div class="qc-group">
+    <div class="qc-label hybrid">Hybrid Robot — Green</div>
+    <div class="qc-btns">
+      <span class="qc-btn hybrid" onclick="qcmd(this)">transport patient from OR Room to Patient Room L1 urgently</span>
+      <span class="qc-btn hybrid" onclick="qcmd(this)">deliver equipment to Nurse Station</span>
+      <span class="qc-btn hybrid" onclick="qcmd(this)">move patient from Patient Room R2 to Left Ward</span>
+      <span class="qc-btn hybrid" onclick="qcmd(this)">deliver medicine to Staff Break Room</span>
+      <span class="qc-btn hybrid" onclick="qcmd(this)">transport patient from Exam Room Left to Patient Room L2 stat</span>
+      <span class="qc-btn hybrid" onclick="qcmd(this)">deliver equipment to OR Room urgently</span>
+      <span class="qc-btn hybrid" onclick="qcmd(this)">move patient from Waiting Room to Exam Room Right</span>
+      <span class="qc-btn hybrid" onclick="qcmd(this)">transport patient from Patient Room L5 to Elevator urgently</span>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN PANELS -->
+<div id="main">
+
+  <!-- LEFT: NLP INPUT -->
+  <div class="box">
+    <div class="box-title">NLP Task Input → publishes to /web_task_input</div>
+    <textarea id="nlp-txt" placeholder='Type any plain English command e.g. "deliver medicine to Patient Room R1 urgently"'></textarea>
+    <div id="parsed-out"><span style="color:#334155">Parsed output appears here...</span></div>
+    <div id="nlp-btns">
+      <button class="btn green" onclick="dispatchTask()">Dispatch to ROS ↗</button>
+      <button class="btn" onclick="parseOnly()">Parse only</button>
+      <button class="btn red" onclick="clearAll()">Clear all tasks</button>
+    </div>
+  </div>
+
+  <!-- RIGHT: AUCTION -->
+  <div class="box">
+    <div class="box-title">Auction Engine — subscribes to /auction_results</div>
+    <div id="auction-status">Waiting for auction data from ROS...</div>
+    <div id="bid-rows"></div>
+    <div class="cost-weights">
+      <span class="cw">ETA <span style="color:#60a5fa">×0.55</span></span>
+      <span class="cw">Energy <span style="color:#4ade80">×0.25</span></span>
+      <span class="cw">Priority <span style="color:#f87171">×-2.0</span></span>
+      <span class="cw">Hybrid penalty <span style="color:#a78bfa">+0.5</span></span>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM PANELS -->
+<div id="bottom">
+
+  <!-- ROBOT FLEET -->
+  <div class="box">
+    <div class="box-title">Robot Fleet — /robot_status</div>
+    <div id="robot-list">
+      <div class="rr">
+        <div class="rd" style="background:#9ca3af"></div>
+        <span class="rname" style="color:#9ca3af">Cleaner</span>
+        <span class="rstatus">Waiting for ROS...</span>
+      </div>
+      <div class="rr">
+        <div class="rd" style="background:#3b82f6"></div>
+        <span class="rname" style="color:#3b82f6">Sample</span>
+        <span class="rstatus">Waiting for ROS...</span>
+      </div>
+      <div class="rr">
+        <div class="rd" style="background:#22c55e"></div>
+        <span class="rname" style="color:#22c55e">Hybrid</span>
+        <span class="rstatus">Waiting for ROS...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TASK QUEUE + LOG -->
+  <div style="display:flex;flex-direction:column;gap:10px;">
+    <div class="box">
+      <div class="box-title">Task Queue — /task_queue</div>
+      <div id="task-queue">
+        <div style="font-size:10px;color:#334155;">No active tasks</div>
+      </div>
+    </div>
+    <div class="box">
+      <div class="box-title">Activity Log</div>
+      <div id="log-inner"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── STATE ────────────────────────────────────────────
+let ros=null, taskPub=null, auctionSub=null, robotSub=null, queueSub=null;
+let statDone=0, statAuc=0, logs=[], taskId=0, localTasks=[];
+
+const ROBOT_COLORS = {
+  cleaner:'#9ca3af', sample:'#3b82f6', hybrid:'#22c55e'
+};
+const ROBOT_NAMES = {
+  cleaner:'Cleaner Robot', sample:'Sample Robot', hybrid:'Hybrid Robot'
+};
+
+// ── NLP PARSER ───────────────────────────────────────
+const TYPE_KEYWORDS = {
+  blood_sample:      ['blood','blood sample','draw blood'],
+  lab_pickup:        ['lab','laboratory','pickup','pick up','collect'],
+  medicine_delivery: ['medicine','medication','drug','meds','deliver medicine'],
+  patient_transport: ['patient','transport','move patient','transfer'],
+  ward_cleaning:     ['clean','cleaning','mop','sanitize','sweep'],
+  waste_disposal:    ['waste','trash','dispose','garbage','biomedical'],
+  equipment_deliver: ['equipment','device','machine','cart','trolley','deliver equipment'],
+  specimen_delivery: ['specimen','biopsy','culture','smear'],
+  xray_sample:       ['xray','x-ray','x ray','scan','imaging'],
+  pathology_pickup:  ['pathology','pathology pickup'],
+};
+
+const LOCATIONS = {
+  'Nurse Station':    ['nurse','station','nurses station','nurse station'],
+  'Patient Room L1':  ['patient room l1','patient room 1','room l1','room 1','left room 1'],
+  'Patient Room L2':  ['patient room l2','patient room 2','room l2','room 2','left room 2'],
+  'Patient Room L3':  ['patient room l3','patient room 3','room l3','room 3'],
+  'Patient Room L4':  ['patient room l4','patient room 4','room l4','room 4'],
+  'Patient Room L5':  ['patient room l5','patient room 5','room l5','room 5'],
+  'Patient Room L6':  ['patient room l6','patient room 6','room l6','room 6'],
+  'Patient Room R1':  ['patient room r1','patient room 7','room r1','room 7','right room 1'],
+  'Patient Room R2':  ['patient room r2','patient room 8','room r2','room 8','right room 2'],
+  'Patient Room R3':  ['patient room r3','patient room 9','room r3','room 9'],
+  'Patient Room R4':  ['patient room r4','patient room 10','room r4','room 10'],
+  'Patient Room R5':  ['patient room r5','patient room 11','room r5','room 11'],
+  'Patient Room R6':  ['patient room r6','patient room 12','room r6','room 12'],
+  'Left Ward':        ['left ward','west ward','ward a','ward left'],
+  'Right Ward':       ['right ward','east ward','ward b','ward right'],
+  'OR Room':          ['or room','operating room','or','surgery','procedure','theatre','theater'],
+  'Exam Room Left':   ['exam room left','exam left','exam 1','exam room','consultation'],
+  'Exam Room Right':  ['exam room right','exam right','exam 2','exam room 2'],
+  'Bathroom':         ['toilet','bathroom','restroom','washroom'],
+  'Storage Left':     ['storage left','storage','supply room','store'],
+  'Storage Right':    ['storage right','east storage'],
+  'Storage North':    ['north storage','pharmacy storage','north store'],
+  'Staff Break Room': ['staff break room','break room','staff room','canteen','rest room'],
+  'Elevator':         ['elevator','lift'],
+  'Waiting Room':     ['waiting room','waiting','lobby','reception','waiting area'],
+};
+
+const HIGH_KEYWORDS = [
+  'urgent','urgently','immediately','stat','critical',
+  'emergency','asap','right now','high priority','rush'
+];
+
+function parseNLP(txt){
+  const low = txt.toLowerCase();
+  let type = 'medicine_delivery', loc = 'Nurse Station';
+
+  // Detect type — longest match first
+  let bestTypeLen = 0;
+  for(const [t, kws] of Object.entries(TYPE_KEYWORDS)){
+    for(const kw of kws){
+      if(low.includes(kw) && kw.length > bestTypeLen){
+        type = t; bestTypeLen = kw.length;
+      }
+    }
+  }
+
+  // Detect location — longest match first
+  let bestLocLen = 0;
+  for(const [l, aliases] of Object.entries(LOCATIONS)){
+    for(const a of aliases){
+      if(low.includes(a) && a.length > bestLocLen){
+        loc = l; bestLocLen = a.length;
+      }
+    }
+  }
+
+  const pri = HIGH_KEYWORDS.some(k => low.includes(k)) ? 'HIGH' : 'NORMAL';
+  return {type, loc, pri};
+}
+
+// ── QUICK COMMANDS ───────────────────────────────────
+function qcmd(el){
+  const txt = el.textContent.trim();
+  document.getElementById('nlp-txt').value = txt;
+  parseOnly();
+  dispatchTask();
+}
+
+function setNlp(txt){
+  document.getElementById('nlp-txt').value = txt;
+  parseOnly();
+}
+
+function parseOnly(){
+  const txt = document.getElementById('nlp-txt').value.trim();
+  if(!txt){
+    document.getElementById('parsed-out').innerHTML =
+      '<span style="color:#334155">Nothing to parse</span>';
+    return;
+  }
+  const p = parseNLP(txt);
+  document.getElementById('parsed-out').innerHTML =
+    `<span class="tag tag-type">${p.type}</span>` +
+    `<span class="tag tag-loc">@ ${p.loc}</span>` +
+    `<span class="tag ${p.pri==='HIGH'?'tag-hi':'tag-no'}">${p.pri}</span>`;
+}
+
+// ── DISPATCH ─────────────────────────────────────────
+function dispatchTask(){
+  const txt = document.getElementById('nlp-txt').value.trim();
+  if(!txt){ addLog('No input to dispatch','le'); return; }
+  const p = parseNLP(txt);
+  const id = ++taskId;
+  const task = {id, type:p.type, loc:p.loc, pri:p.pri, txt, status:'pending'};
+  localTasks.push(task);
+
+  document.getElementById('parsed-out').innerHTML =
+    `<span class="tag tag-type">${p.type}</span>` +
+    `<span class="tag tag-loc">@ ${p.loc}</span>` +
+    `<span class="tag ${p.pri==='HIGH'?'tag-hi':'tag-no'}">${p.pri}</span>`;
+
+  if(ros && taskPub){
+    taskPub.publish(new ROSLIB.Message({
+      data: JSON.stringify({id, type:p.type, location:p.loc, priority:p.pri, raw:txt})
+    }));
+    addLog(`Task #${id} dispatched to ROS → ${p.type} @ ${p.loc} [${p.pri}]`,'lw');
+  } else {
+    addLog(`Task #${id} parsed [NOT sent — ROS disconnected] → ${p.type} @ ${p.loc}`,'le');
+  }
+
+  runLocalAuction(task);
+  renderQueue();
+  document.getElementById('sq').textContent =
+    localTasks.filter(t=>t.status==='pending').length;
+}
+
+function emergencyMode(){
+  const cmds = [
+    'transport patient from OR Room to Patient Room L1 urgently',
+    'pick up blood sample from Patient Room L2 urgently',
+    'sanitize OR Room stat',
+  ];
+  cmds.forEach(c => {
+    document.getElementById('nlp-txt').value = c;
+    dispatchTask();
+  });
+  addLog('EMERGENCY MODE activated — 3 tasks dispatched simultaneously','le');
+}
+
+function dispatchAll(){
+  const cmds = [
+    'clean Left Ward urgently',
+    'deliver medicine to Patient Room R1',
+    'deliver equipment to Nurse Station',
+  ];
+  cmds.forEach(c => {
+    document.getElementById('nlp-txt').value = c;
+    dispatchTask();
+  });
+  addLog('Dispatch All — one task per robot type fired','ld');
+}
+
+function clearAll(){
+  localTasks = [];
+  robots.forEach(r => { r.status='idle'; r.task=null; });
+  document.getElementById('task-queue').innerHTML =
+    '<div style="font-size:10px;color:#334155;">No active tasks</div>';
+  document.getElementById('bid-rows').innerHTML = '';
+  document.getElementById('auction-status').textContent =
+    'Waiting for auction data from ROS...';
+  document.getElementById('sq').textContent = 0;
+  renderRobots();
+  addLog('All tasks cleared','le');
+}
+
+// ── LOCAL AUCTION (demo mode when ROS offline) ────────
+let robots = [
+  {id:0,name:'cleaner',type:'Cleaner Robot',color:'#9ca3af',
+   status:'idle',battery:100,task:null,x:0,y:-8.5,
+   caps:['ward_cleaning','waste_disposal','mop_floor','sanitize_room','biomedical_waste']},
+  {id:1,name:'sample',type:'Sample Robot',color:'#3b82f6',
+   status:'idle',battery:94,task:null,x:4.5,y:3.5,
+   caps:['lab_pickup','blood_sample','specimen_delivery','medicine_delivery','xray_sample','pathology_pickup']},
+  {id:2,name:'hybrid',type:'Hybrid Robot',color:'#22c55e',
+   status:'idle',battery:91,task:null,x:-4.5,y:3.5,
+   caps:['lab_pickup','blood_sample','specimen_delivery','medicine_delivery',
+         'patient_transport','equipment_deliver','ward_cleaning','waste_disposal',
+         'sanitize_room','xray_sample','pathology_pickup','biomedical_waste']},
+];
+
+const LOC_COORDS = {
+  'Nurse Station':    {x:0,   y:1.5},
+  'Patient Room L1':  {x:-10.5,y:0.8},
+  'Patient Room L2':  {x:-10.5,y:-3.2},
+  'Patient Room L3':  {x:-10.5,y:-7.0},
+  'Patient Room L4':  {x:-10.5,y:-13.6},
+  'Patient Room L5':  {x:-10.5,y:-17.6},
+  'Patient Room L6':  {x:-10.5,y:-21.8},
+  'Patient Room R1':  {x:10.5, y:-2.0},
+  'Patient Room R2':  {x:10.5, y:-7.4},
+  'Patient Room R3':  {x:10.5, y:-14.2},
+  'Patient Room R4':  {x:10.5, y:-17.9},
+  'Patient Room R5':  {x:10.5, y:-21.4},
+  'Patient Room R6':  {x:10.5, y:-26.2},
+  'Left Ward':        {x:-10.5,y:5.5},
+  'Right Ward':       {x:10.5, y:5.5},
+  'OR Room':          {x:0,    y:-20.0},
+  'Exam Room Left':   {x:-2.0, y:-5.5},
+  'Exam Room Right':  {x:2.0,  y:-5.5},
+  'Bathroom':         {x:0,    y:-11.8},
+  'Storage Left':     {x:-10.1,y:-10.5},
+  'Storage Right':    {x:10.3, y:-10.6},
+  'Storage North':    {x:-10.6,y:15.0},
+  'Staff Break Room': {x:-10.5,y:-28.5},
+  'Elevator':         {x:0,    y:19.4},
+  'Waiting Room':     {x:-6.5, y:7.2},
+};
+
+const TASK_CAPS = {
+  ward_cleaning:      ['cleaner','hybrid'],
+  waste_disposal:     ['cleaner','hybrid'],
+  mop_floor:          ['cleaner','hybrid'],
+  sanitize_room:      ['cleaner','hybrid'],
+  biomedical_waste:   ['cleaner','hybrid'],
+  lab_pickup:         ['sample','hybrid'],
+  blood_sample:       ['sample','hybrid'],
+  specimen_delivery:  ['sample','hybrid'],
+  medicine_delivery:  ['sample','hybrid'],
+  xray_sample:        ['sample','hybrid'],
+  pathology_pickup:   ['sample','hybrid'],
+  patient_transport:  ['hybrid'],
+  equipment_deliver:  ['hybrid'],
+};
+
+let execTimers = {};
+
+function runLocalAuction(task){
+  const loc = LOC_COORDS[task.loc] || {x:0, y:0};
+  const eligible = robots.filter(r =>
+    r.status==='idle' &&
+    (TASK_CAPS[task.type]||['hybrid']).includes(r.name)
+  );
+
+  if(!eligible.length){
+    addLog(`Task #${task.id} queued — no eligible robots for ${task.type}`,'le');
+    return;
+  }
+
+  statAuc++;
+  document.getElementById('sau').textContent = statAuc;
+
+  const allBids = robots.map(r => {
+    const isElig = (TASK_CAPS[task.type]||['hybrid']).includes(r.name);
+    if(!isElig) return {robot:r, eligible:false, eta:0, energy:0, score:999,
+      reason:`Cannot perform ${task.type}`};
+    const d = Math.sqrt((r.x-loc.x)**2+(r.y-loc.y)**2);
+    const eta    = +(d/0.3).toFixed(1);
+    const energy = +(d*0.25).toFixed(1);
+    const pBonus = task.pri==='HIGH' ? -2.0 : 0;
+    const hPen   = r.name==='hybrid' ? 0.5 : 0;
+    const score  = +(eta*0.55 + energy*0.25 + pBonus + hPen).toFixed(2);
+    return {robot:r, eligible:true, eta, energy, distance:+d.toFixed(2), score};
+  }).sort((a,b) => a.score - b.score);
+
+  const winner = allBids.find(b => b.eligible);
+  if(!winner) return;
+
+  winner.robot.status = 'moving';
+  winner.robot.task   = task;
+  task.status         = 'assigned';
+  task.assignedTo     = winner.robot.name;
+
+  renderAuction(allBids, task);
+  addLog(`Auction #${statAuc}: ${winner.robot.type} wins task #${task.id} | ETA ${winner.eta}s | score ${winner.score}`,'lw');
+
+  const etas = allBids.filter(b=>b.eligible).map(b=>b.eta);
+  document.getElementById('se').textContent =
+    (etas.reduce((a,b)=>a+b,0)/etas.length).toFixed(1)+'s';
+
+  // Simulate execution
+  setTimeout(() => {
+    winner.robot.status = 'executing';
+    addLog(`${winner.robot.type} executing task #${task.id} @ ${task.loc}`,'lt');
+    renderRobots();
+    setTimeout(() => {
+      winner.robot.status = 'idle';
+      winner.robot.task   = null;
+      task.status         = 'done';
+      statDone++;
+      localTasks = localTasks.filter(t => t.id !== task.id);
+      document.getElementById('sd').textContent = statDone;
+      document.getElementById('sq').textContent =
+        localTasks.filter(t=>t.status==='pending').length;
+      addLog(`${winner.robot.type} completed task #${task.id}`,'ld');
+      renderRobots();
+      renderQueue();
+      const pend = localTasks.find(t=>t.status==='pending');
+      if(pend) runLocalAuction(pend);
+    }, 3000);
+  }, 2000);
+
+  renderRobots();
+}
+
+// ── RENDER ───────────────────────────────────────────
+function renderAuction(bids, task){
+  const elg = bids.filter(b=>b.eligible);
+  const maxScore = Math.max(...elg.map(b=>b.score), 1);
+
+  document.getElementById('auction-status').innerHTML =
+    `Task #${task.id}: <span style="color:#60a5fa">${task.type}</span> ` +
+    `@ <span style="color:#4ade80">${task.loc}</span> ` +
+    `[<span style="${task.pri==='HIGH'?'color:#f87171':'color:#86efac'}">${task.pri}</span>]`;
+
+  document.getElementById('bid-rows').innerHTML = bids.map((b,i) => {
+    if(!b.eligible) return `
+      <div class="bid-row">
+        <span class="bid-name" style="color:${b.robot.color}">${b.robot.name}</span>
+        <div class="bid-bar-wrap"><div class="bid-bar-fill" style="width:5%;background:#1e2535"></div></div>
+        <span class="bid-eta">N/A</span>
+        <span class="bid-tag bid-skip">skip</span>
+      </div>
+      <div style="font-size:8px;color:#334155;margin-left:58px;margin-bottom:2px;">${b.reason}</div>`;
+    const pct = Math.max(8, Math.round((1 - b.score/maxScore)*90) + 10);
+    const isWin = i === bids.findIndex(x=>x.eligible);
+    return `<div class="bid-row">
+      <span class="bid-name" style="color:${b.robot.color}">${b.robot.name}</span>
+      <div class="bid-bar-wrap">
+        <div class="bid-bar-fill" style="width:${pct}%;background:${b.robot.color}99"></div>
+      </div>
+      <span class="bid-eta">${b.eta}s</span>
+      <span class="bid-tag ${isWin?'bid-win':'bid-lose'}">${isWin?'WIN':'—'}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderRobots(){
+  const el = document.getElementById('robot-list');
+  if(robots.some(r=>r.status!==undefined && r.type)){
+    el.innerHTML = robots.map(r => {
+      const s = r.status==='idle'?'idle':
+                r.status==='moving'?`moving → ${r.task?.loc||''}`:
+                `executing @ ${r.task?.loc||''}`;
+      const bc = r.battery>60?'#4ade80':r.battery>30?'#fb923c':'#f87171';
+      return `<div class="rr">
+        <div class="rd" style="background:${r.color}"></div>
+        <span class="rname" style="color:${r.color}">${r.name}</span>
+        <span class="rstatus">${s}</span>
+        <span class="rbat">${Math.round(r.battery)}%
+          <span class="rbat-bar">
+            <span class="rbat-fill" style="width:${r.battery}%;background:${bc}"></span>
+          </span>
+        </span>
+      </div>
+      <div class="caps">${r.caps.slice(0,3).join(', ')}${r.caps.length>3?'...':''}</div>`;
+    }).join('');
+  }
+}
+
+function renderQueue(){
+  const active = localTasks.filter(t=>t.status!=='done');
+  if(!active.length){
+    document.getElementById('task-queue').innerHTML =
+      '<div style="font-size:10px;color:#334155;">No active tasks</div>';
+    return;
+  }
+  document.getElementById('task-queue').innerHTML = active.map(t =>
+    `<div class="tq">
+      <span class="tq-id">#${t.id}</span>
+      <span class="tq-type">${t.type}</span>
+      <span class="tq-loc">${t.loc}</span>
+      <span class="tq-pri tq-${t.pri[0]}">${t.pri}</span>
+      <span class="tq-st">${t.status}</span>
+    </div>`
+  ).join('');
+}
+
+// ── ROS CONNECTION ────────────────────────────────────
+function connectROS(){
+  const url = document.getElementById('ros-url').value.trim();
+  try {
+    ros = new ROSLIB.Ros({url});
+    ros.on('connection', () => {
+      document.getElementById('conn-dot').classList.add('on');
+      document.getElementById('conn-text').textContent = 'Connected to ROS — ' + url;
+      addLog('ROSBridge connected at ' + url,'lw');
+      setupTopics();
+    });
+    ros.on('error', () => {
+      document.getElementById('conn-dot').classList.remove('on');
+      document.getElementById('conn-text').textContent = 'Connection error — is ROSBridge running?';
+      addLog('ROS connection error — run: ros2 launch rosbridge_server rosbridge_websocket_launch.xml','le');
+    });
+    ros.on('close', () => {
+      document.getElementById('conn-dot').classList.remove('on');
+      document.getElementById('conn-text').textContent = 'Disconnected from ROS';
+      addLog('ROS connection closed','le');
+    });
+  } catch(e) {
+    addLog('ROSLIB error: ' + e.message,'le');
+  }
+}
+
+function disconnectROS(){
+  if(ros){ ros.close(); ros=null; }
+  document.getElementById('conn-dot').classList.remove('on');
+  document.getElementById('conn-text').textContent = 'Disconnected from ROS';
+}
+
+function setupTopics(){
+  taskPub = new ROSLIB.Topic({
+    ros, name:'/web_task_input', messageType:'std_msgs/String'
+  });
+
+  auctionSub = new ROSLIB.Topic({
+    ros, name:'/auction_results', messageType:'std_msgs/String'
+  });
+  auctionSub.subscribe(msg => {
+    try {
+      const d = JSON.parse(msg.data);
+      const fakeBids = d.bids.map(b => ({
+        robot: {name:b.robot, color:ROBOT_COLORS[b.robot]||'#888',
+                type:ROBOT_NAMES[b.robot]||b.robot},
+        eligible: b.eligible !== false,
+        eta: b.eta, energy: b.energy||0,
+        score: b.score||b.eta,
+        reason: b.reason||''
+      }));
+      renderAuction(fakeBids, {
+        id:d.taskId, type:d.type||'task',
+        loc:d.location||'—', pri:d.priority||'NORMAL'
+      });
+      addLog(`ROS auction: ${d.winner} wins task #${d.taskId} | ETA ${d.bids[0]?.eta}s`,'lw');
+      statAuc++;
+      document.getElementById('sau').textContent = statAuc;
+    } catch(e) { addLog('Auction parse error: '+e.message,'le'); }
+  });
+
+  robotSub = new ROSLIB.Topic({
+    ros, name:'/robot_status', messageType:'std_msgs/String'
+  });
+  robotSub.subscribe(msg => {
+    try {
+      const data = JSON.parse(msg.data);
+      data.forEach((rd, i) => {
+        if(robots[i]){
+          robots[i].status  = rd.status;
+          robots[i].battery = rd.battery || robots[i].battery;
+          if(rd.currentTask) robots[i].task = {loc: rd.currentTask};
+          else robots[i].task = null;
+        }
+      });
+      renderRobots();
+    } catch(e) {}
+  });
+
+  queueSub = new ROSLIB.Topic({
+    ros, name:'/task_queue', messageType:'std_msgs/String'
+  });
+  queueSub.subscribe(msg => {
+    try {
+      const data = JSON.parse(msg.data);
+      document.getElementById('sq').textContent = data.length;
+      document.getElementById('task-queue').innerHTML = data.length ? data.map(t =>
+        `<div class="tq">
+          <span class="tq-id">#${t.id}</span>
+          <span class="tq-type">${t.type}</span>
+          <span class="tq-loc">${t.location}</span>
+          <span class="tq-pri tq-${t.priority[0]}">${t.priority}</span>
+          <span class="tq-st">${t.status}</span>
+        </div>`
+      ).join('') : '<div style="font-size:10px;color:#334155;">No active tasks</div>';
+    } catch(e) {}
+  });
+
+  addLog('All topics subscribed successfully','lt');
+}
+
+// ── LOG ───────────────────────────────────────────────
+function addLog(msg, cls=''){
+  const t = new Date().toLocaleTimeString();
+  logs.unshift({msg:`[${t}] ${msg}`, cls});
+  if(logs.length>60) logs.pop();
+  document.getElementById('log-inner').innerHTML =
+    logs.slice(0,25).map(l =>
+      `<div class="ll ${l.cls}">${l.msg}</div>`
+    ).join('');
+}
+
+// ── INIT ──────────────────────────────────────────────
+renderRobots();
+addLog('HospiBot-AI control panel ready','lw');
+addLog('ROS disconnected — running in demo mode','lt');
+addLog('Click Connect to link to your Gazebo simulation','lt');
+</script>
+</body>
+</html>
